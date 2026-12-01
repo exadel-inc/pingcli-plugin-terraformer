@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/pingidentity/pingcli-plugin-terraformer/internal/core"
+	"github.com/pingidentity/pingcli-plugin-terraformer/internal/schema"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -246,6 +247,29 @@ func TestBuildOutputs_SortedOutput(t *testing.T) {
 	outputs := buildOutputs([]string{"pingone_davinci_flow.*.id"}, result, logger)
 	require.Len(t, outputs, 2)
 	assert.True(t, outputs[0].Name < outputs[1].Name, "outputs should be sorted by name")
+}
+
+func TestBuildOutputs_SensitiveAttributeMarksOutputSensitive(t *testing.T) {
+	def := &schema.ResourceDefinition{Attributes: []schema.AttributeDefinition{
+		{TerraformName: "id", Type: "string"},
+		{TerraformName: "oauth", Type: "object", NestedAttributes: []schema.AttributeDefinition{
+			{TerraformName: "client_secret", Type: "string", Computed: true, Sensitive: true},
+		}},
+	}}
+	result := &core.ExportResult{ResourcesByType: []*core.ExportedResourceData{
+		{ResourceType: "pingone_davinci_application", Definition: def, Resources: []*core.ResourceData{{Label: "pingcli__app"}}},
+	}}
+	logger := &mockLogger{}
+
+	outputs := buildOutputs([]string{
+		"pingone_davinci_application.pingcli__app.oauth.client_secret",
+		"pingone_davinci_application.pingcli__app.id",
+	}, result, logger)
+	require.Len(t, outputs, 2)
+	assert.Equal(t, "pingone_davinci_application__pingcli__app__id", outputs[0].Name)
+	assert.False(t, outputs[0].Sensitive)
+	assert.Equal(t, "pingone_davinci_application__pingcli__app__oauth__client_secret", outputs[1].Name)
+	assert.True(t, outputs[1].Sensitive)
 }
 
 func TestBuildOutputs_EmptyWhenNoPaths(t *testing.T) {

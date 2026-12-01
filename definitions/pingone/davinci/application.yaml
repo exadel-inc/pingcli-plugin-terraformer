@@ -106,6 +106,7 @@ attributes:
         type: string
         source_path: ClientSecret
         computed: true
+        sensitive: true
 
 dependencies:
   depends_on:

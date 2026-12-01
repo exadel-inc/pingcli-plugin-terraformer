@@ -649,6 +649,14 @@ func buildOutputs(paths []string, result *core.ExportResult, logger grpc.Logger)
 			_ = logger.Warn(fmt.Sprintf("--output-attribute: resource type %q not found in export results", p.resourceType), nil)
 			continue
 		}
+		sensitive := false
+		if erd.Definition != nil {
+			schema.WalkAttributes(erd.Definition.Attributes, strings.Count(p.attrPath, ".")+1, "", func(attrPath string, attr schema.AttributeDefinition) {
+				if attrPath == p.attrPath && attr.Sensitive {
+					sensitive = true
+				}
+			})
+		}
 		matched := 0
 		for _, rd := range erd.Resources {
 			ok, err := filepath.Match(strings.ToLower(p.labelPattern), strings.ToLower(rd.Label))
@@ -661,6 +669,7 @@ func buildOutputs(paths []string, result *core.ExportResult, logger grpc.Logger)
 				Name:        name,
 				Description: "The " + p.attrPath + " of " + p.resourceType + " " + rd.Label,
 				Value:       p.resourceType + "." + rd.Label + "." + p.attrPath,
+				Sensitive:   sensitive,
 			})
 		}
 		if matched == 0 {
