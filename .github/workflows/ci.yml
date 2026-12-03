@@ -1,0 +1,74 @@
+# Build, vet, format, lint and unit-test on every pull request, and on pushes to main.
+#
+# Upstream's pull-request gate is regression.yaml: it builds the base and head
+# binaries, runs a matrix of exports against a live PingOne tenant and compares the
+# output. That cannot run in this copy. It needs PINGCLI_PINGONE_* credentials for a
+# real environment, which this copy does not have and must not borrow from the
+# upstream project, so the workflow is removed rather than left to fail on every PR.
+#
+# This runs the gate the repository documents for its own developers instead: the
+# Makefile's devchecknotest target (build, vet, fmt, lint, test), plus the resource
+# definition validator.
+#
+# Deliberately not included:
+#   make testacc / testcoverage - acceptance tests, same PingOne tenant dependency.
+#   make depscheck - `go mod tidy` rewrites go.sum on an untouched tree today, so
+#     this would fail before anyone changes anything.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: build, vet, lint, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+
+      - name: Format
+        # gofmt -l, not `make fmt`: the Makefile target rewrites files in place, and
+        # `make build` runs `go mod tidy` first, so checking for a diff afterwards
+        # would also trip on the unrelated go.sum churn noted above.
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "These files are not gofmt-clean:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Build
+        run: make build
+
+      - name: Vet
+        run: make vet
+
+      - name: Lint
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          # On pull requests report only what the branch introduces, so a backlog of
+          # pre-existing findings does not make every PR red.
+          only-new-issues: ${{ github.event_name == 'pull_request' }}
+
+      - name: Unit tests
+        run: make test
+
+      - name: Validate resource definitions
+        run: go run ./tools/validate-definitions definitions/
