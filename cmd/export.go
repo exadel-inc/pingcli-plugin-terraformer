@@ -649,6 +649,7 @@ func buildOutputs(paths []string, result *core.ExportResult, logger grpc.Logger)
 			_ = logger.Warn(fmt.Sprintf("--output-attribute: resource type %q not found in export results", p.resourceType), nil)
 			continue
 		}
+		sensitive := isSensitiveAttrPath(erd.Definition, p.attrPath)
 		matched := 0
 		for _, rd := range erd.Resources {
 			ok, err := filepath.Match(strings.ToLower(p.labelPattern), strings.ToLower(rd.Label))
@@ -661,6 +662,7 @@ func buildOutputs(paths []string, result *core.ExportResult, logger grpc.Logger)
 				Name:        name,
 				Description: "The " + p.attrPath + " of " + p.resourceType + " " + rd.Label,
 				Value:       p.resourceType + "." + rd.Label + "." + p.attrPath,
+				Sensitive:   sensitive,
 			})
 		}
 		if matched == 0 {
@@ -669,6 +671,43 @@ func buildOutputs(paths []string, result *core.ExportResult, logger grpc.Logger)
 	}
 	sort.Slice(outputs, func(i, j int) bool { return outputs[i].Name < outputs[j].Name })
 	return outputs
+}
+
+// isSensitiveAttrPath reports whether the dot-separated attrPath resolves to,
+// lies under, or contains an attribute marked sensitive in def. Terraform
+// rejects non-sensitive outputs whose value includes a sensitive descendant,
+// so an object path containing a sensitive nested attribute counts too.
+func isSensitiveAttrPath(def *schema.ResourceDefinition, attrPath string) bool {
+	if def == nil {
+		return false
+	}
+	attrs := def.Attributes
+	for _, seg := range strings.Split(attrPath, ".") {
+		var next *schema.AttributeDefinition
+		for i := range attrs {
+			if attrs[i].TerraformName == seg {
+				next = &attrs[i]
+				break
+			}
+		}
+		if next == nil {
+			return false
+		}
+		if next.Sensitive {
+			return true
+		}
+		attrs = next.NestedAttributes
+	}
+	return containsSensitive(attrs)
+}
+
+func containsSensitive(attrs []schema.AttributeDefinition) bool {
+	for _, a := range attrs {
+		if a.Sensitive || containsSensitive(a.NestedAttributes) {
+			return true
+		}
+	}
+	return false
 }
 
 // buildImportID expands the definition's import ID format for a single resource.
