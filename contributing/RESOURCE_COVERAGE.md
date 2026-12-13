@@ -32,7 +32,7 @@ Legend: ✅ Supported · ❌ Not yet supported
 | `pingone_gateway` | ❌ |
 | `pingone_gateway_credential` | ❌ |
 | `pingone_gateway_role_assignment` | ❌ |
-| `pingone_identity_propagation_plan` | ❌ |
+| `pingone_identity_propagation_plan` | ✅ |
 | `pingone_image` | ❌ |
 | `pingone_key` | ❌ |
 | `pingone_key_rotation_policy` | ❌ |
