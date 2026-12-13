@@ -22,7 +22,7 @@ Legend: ✅ Supported · ❌ Not yet supported
 | `pingone_branding_theme_default` | ❌ |
 | `pingone_certificate` | ❌ |
 | `pingone_certificate_signing_response` | ❌ |
-| `pingone_custom_domain` | ❌ |
+| `pingone_custom_domain` | ✅ |
 | `pingone_custom_domain_ssl` | ❌ |
 | `pingone_custom_domain_verify` | ❌ |
 | `pingone_custom_role` | ❌ |

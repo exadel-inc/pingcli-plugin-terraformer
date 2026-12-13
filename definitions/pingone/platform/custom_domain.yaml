@@ -1,0 +1,55 @@
+# PingOne Custom Domain Resource Definition
+#
+# pingone-go-client v0.13.x exposes no custom domains API, so the handler calls
+# GET /environments/{envID}/customDomains directly and projects the response
+# into customDomainData (internal/platform/pingone/resource_custom_domain.go).
+# Status, canonical_name and certificate_expires_at are computed-only in the
+# provider and are not exported.
+
+metadata:
+  platform: pingone
+  resource_type: pingone_custom_domain
+  api_type: customDomainData
+  name: PingOne Custom Domain
+  short_name: custom_domain
+  version: "1.0"
+
+api:
+  sdk_package: github.com/pingidentity/pingcli-plugin-terraformer/internal/platform/pingone
+  sdk_type: customDomainData
+  list_method: GET /environments/{envID}/customDomains
+  get_method: GET /environments/{envID}/customDomains/{customDomainID}
+  id_field: id
+  name_field: domain_name
+  pagination_type: cursor
+
+attributes:
+  # ID - computed only
+  - name: ID
+    terraform_name: id
+    type: string
+    source_path: Id
+    computed: true
+
+  # Environment ID - required, references environment
+  - name: EnvironmentID
+    terraform_name: environment_id
+    type: string
+    source_path: Environment.Id
+    required: true
+    references_type: pingone_environment
+    reference_field: id
+
+  # Domain Name - required string (e.g. auth.example.com)
+  - name: DomainName
+    terraform_name: domain_name
+    type: string
+    source_path: DomainName
+    required: true
+
+dependencies:
+  depends_on: []
+  import_id_format: "{env_id}/{resource_id}"
+
+variables:
+  eligible_attributes: []
