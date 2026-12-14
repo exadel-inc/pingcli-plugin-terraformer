@@ -186,6 +186,7 @@ Enumerates all possible output attribute paths for exported resources without wr
 | DaVinci Connector Instance | `pingone_davinci_connector_instance` |
 | DaVinci Application | `pingone_davinci_application` |
 | DaVinci Flow Policy | `pingone_davinci_application_flow_policy` |
+| Key Rotation Policy | `pingone_key_rotation_policy` |
 
 ## Resource Filtering
 
