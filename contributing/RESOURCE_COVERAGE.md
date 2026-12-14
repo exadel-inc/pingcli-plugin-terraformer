@@ -34,7 +34,7 @@ Legend: ✅ Supported · ❌ Not yet supported
 | `pingone_gateway_role_assignment` | ❌ |
 | `pingone_identity_propagation_plan` | ❌ |
 | `pingone_image` | ❌ |
-| `pingone_key` | ❌ |
+| `pingone_key` | ✅ |
 | `pingone_key_rotation_policy` | ❌ |
 | `pingone_language` | ❌ |
 | `pingone_language_translation` | ❌ |
@@ -147,13 +147,13 @@ Legend: ✅ Supported · ❌ Not yet supported
 
 | Category | Provider total | Exporter supported |
 |---|---|---|
-| Platform | 41 | 1 |
+| Platform | 41 | 2 |
 | SSO | 29 | 0 |
 | Authorize | 7 | 0 |
 | MFA | 5 | 0 |
 | DaVinci | 9 | 7 |
 | Protect | 2 | 0 |
 | Neo (Verify & Credentials) | 7 | 0 |
-| **Total** | **100** | **8** |
+| **Total** | **100** | **9** |
 
 > Provider source: [registry.terraform.io/providers/pingidentity/pingone](https://registry.terraform.io/providers/pingidentity/pingone/latest/docs) — v1.19.1
