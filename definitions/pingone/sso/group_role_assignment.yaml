@@ -1,0 +1,134 @@
+# PingOne Group Role Assignment Resource Definition
+#
+# Assigns an administrator role to a group. Data comes from the REST endpoint
+# GET /environments/{env_id}/groups/{group_id}/roleAssignments, called for every
+# group in the environment (see resource_group_role_assignment.go).
+# Import ID format: {env_id}/{group_id}/{role_assignment_id}
+
+metadata:
+  platform: pingone
+  resource_type: pingone_group_role_assignment
+  api_type: GroupRoleAssignment
+  name: Group Role Assignment
+  short_name: group_role_assignment
+  version: "1.0"
+
+api:
+  sdk_package: github.com/pingidentity/pingcli-plugin-terraformer/internal/platform/pingone
+  sdk_type: groupRoleAssignmentData
+  list_method: GroupRoleAssignments.GetAll
+  get_method: GroupRoleAssignments.Get
+  id_field: id
+  name_field: group_name
+  label_fields: [group_name, role_name, scope_type]
+  pagination_type: cursor
+
+attributes:
+  # ID - computed only
+  - name: ID
+    terraform_name: id
+    type: string
+    source_path: Id
+    computed: true
+
+  # Group name, role name and scope type - computed only, used for the label
+  - name: GroupName
+    terraform_name: group_name
+    type: string
+    source_path: GroupName
+    computed: true
+
+  - name: RoleName
+    terraform_name: role_name
+    type: string
+    source_path: RoleName
+    computed: true
+
+  - name: ScopeType
+    terraform_name: scope_type
+    type: string
+    source_path: ScopeType
+    computed: true
+
+  # Environment ID - required, references environment
+  - name: EnvironmentID
+    terraform_name: environment_id
+    type: string
+    required: true
+    references_type: pingone_environment
+    reference_field: id
+
+  # Group ID - required. pingone_group is not exported yet, so this falls back
+  # to a variable until it is, then resolves to a resource reference.
+  - name: GroupID
+    terraform_name: group_id
+    type: string
+    source_path: GroupId
+    required: true
+    references_type: pingone_group
+    reference_field: id
+
+  # Role ID - required. Role IDs are platform-defined, so emitted as-is.
+  - name: RoleID
+    terraform_name: role_id
+    type: string
+    source_path: RoleId
+    required: true
+
+  # Scope - exactly one of the following is set, chosen by scope type.
+  - name: ScopeApplicationID
+    terraform_name: scope_application_id
+    type: string
+    source_path: ScopeApplicationId
+    references_type: pingone_application
+    reference_field: id
+
+  # Not a pingone_environment reference: the scoped environment may differ
+  # from the exported one, so it is extracted as a variable instead.
+  - name: ScopeEnvironmentID
+    terraform_name: scope_environment_id
+    type: string
+    source_path: ScopeEnvironmentId
+    variable_eligible: true
+
+  - name: ScopeOrganizationID
+    terraform_name: scope_organization_id
+    type: string
+    source_path: ScopeOrganizationId
+    variable_eligible: true
+
+  - name: ScopePopulationID
+    terraform_name: scope_population_id
+    type: string
+    source_path: ScopePopulationId
+    references_type: pingone_population
+    reference_field: id
+
+dependencies:
+  depends_on:
+    - resource_type: pingone_group
+      field_path: GroupId
+      lookup_field: id
+      reference_format: "pingone_group.{resource_name}.id"
+    - resource_type: pingone_application
+      field_path: ScopeApplicationId
+      lookup_field: id
+      reference_format: "pingone_application.{resource_name}.id"
+      optional: true
+    - resource_type: pingone_population
+      field_path: ScopePopulationId
+      lookup_field: id
+      reference_format: "pingone_population.{resource_name}.id"
+      optional: true
+  import_id_format: "{env_id}/{group_id}/{resource_id}"
+
+variables:
+  eligible_attributes:
+    - attribute_path: scope_environment_id
+      variable_prefix: group_role_assignment_
+      is_secret: false
+      description: "Scope environment ID for group role assignment {name}"
+    - attribute_path: scope_organization_id
+      variable_prefix: group_role_assignment_
+      is_secret: false
+      description: "Scope organization ID for group role assignment {name}"
