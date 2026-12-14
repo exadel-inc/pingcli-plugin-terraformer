@@ -44,7 +44,7 @@ Legend: ✅ Supported · ❌ Not yet supported
 | `pingone_notification_settings_email` | ❌ |
 | `pingone_notification_template_content` | ❌ |
 | `pingone_phone_delivery_settings` | ❌ |
-| `pingone_rate_limit_configuration` | ❌ |
+| `pingone_rate_limit_configuration` | ✅ |
 | `pingone_role_assignment_user` | ❌ |
 | `pingone_system_application` | ❌ |
 | `pingone_trusted_email_address` | ❌ |
@@ -147,13 +147,13 @@ Legend: ✅ Supported · ❌ Not yet supported
 
 | Category | Provider total | Exporter supported |
 |---|---|---|
-| Platform | 41 | 1 |
+| Platform | 41 | 2 |
 | SSO | 29 | 0 |
 | Authorize | 7 | 0 |
 | MFA | 5 | 0 |
 | DaVinci | 9 | 7 |
 | Protect | 2 | 0 |
 | Neo (Verify & Credentials) | 7 | 0 |
-| **Total** | **100** | **8** |
+| **Total** | **100** | **9** |
 
 > Provider source: [registry.terraform.io/providers/pingidentity/pingone](https://registry.terraform.io/providers/pingidentity/pingone/latest/docs) — v1.19.1
