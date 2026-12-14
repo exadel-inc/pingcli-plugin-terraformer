@@ -1,0 +1,3 @@
+```release-note:feature
+`resource/pingone_trusted_email_domain`: Added export support for PingOne trusted email domains.
+```
