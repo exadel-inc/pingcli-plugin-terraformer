@@ -8,7 +8,9 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/pingidentity/pingcli-plugin-terraformer/definitions"
 	"github.com/pingidentity/pingcli-plugin-terraformer/internal/core"
+	"github.com/pingidentity/pingcli-plugin-terraformer/internal/schema"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -281,4 +283,45 @@ func TestWriteResourceAddresses_EmptyResult(t *testing.T) {
 	var buf bytes.Buffer
 	require.NoError(t, writeResourceAddresses(&buf, &core.ExportResult{}))
 	assert.Empty(t, buf.String())
+}
+
+func TestBuildOutputs_SensitiveAttributes(t *testing.T) {
+	registry := schema.NewRegistry()
+	require.NoError(t, registry.LoadFromFS(definitions.FS, "pingone"))
+	appDef, err := registry.Get("pingone_davinci_application")
+	require.NoError(t, err)
+	connDef, err := registry.Get("pingone_davinci_connector_instance")
+	require.NoError(t, err)
+
+	result := &core.ExportResult{ResourcesByType: []*core.ExportedResourceData{
+		{ResourceType: "pingone_davinci_application", Definition: appDef, Resources: []*core.ResourceData{{Label: "my_app"}}},
+		{ResourceType: "pingone_davinci_connector_instance", Definition: connDef, Resources: []*core.ResourceData{{Label: "my_conn"}}},
+	}}
+	logger := &mockLogger{}
+
+	outputs := buildOutputs([]string{
+		"pingone_davinci_application.my_app.oauth.client_secret",
+		"pingone_davinci_application.my_app.api_key.value",
+		"pingone_davinci_application.my_app.oauth",
+		"pingone_davinci_application.my_app.name",
+		"pingone_davinci_application.my_app.oauth.scopes",
+		"pingone_davinci_connector_instance.my_conn.properties",
+		"pingone_davinci_connector_instance.my_conn.name",
+	}, result, logger)
+	require.Len(t, outputs, 7)
+
+	sensitive := make(map[string]bool, len(outputs))
+	for _, o := range outputs {
+		sensitive[o.Value] = o.Sensitive
+	}
+	assert.Equal(t, map[string]bool{
+		"pingone_davinci_application.my_app.oauth.client_secret": true,
+		"pingone_davinci_application.my_app.api_key.value":       true,
+		"pingone_davinci_application.my_app.oauth":               true,
+		"pingone_davinci_application.my_app.name":                false,
+		"pingone_davinci_application.my_app.oauth.scopes":        false,
+		"pingone_davinci_connector_instance.my_conn.properties":  true,
+		"pingone_davinci_connector_instance.my_conn.name":        false,
+	}, sensitive)
+	assert.Empty(t, logger.warnings)
 }
