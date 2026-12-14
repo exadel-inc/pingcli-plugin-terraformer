@@ -1,0 +1,98 @@
+# PingOne Custom Admin Role Resource Definition
+#
+# pingone-go-client v0.13.x has no CustomAdminRolesApi, so the handler in
+# internal/platform/pingone/resource_custom_role.go calls the roles endpoint
+# directly and returns a locally defined struct (customRole). source_path
+# values below are that struct's Go field names.
+
+metadata:
+  platform: pingone
+  resource_type: pingone_custom_role
+  api_type: customRole
+  name: PingOne Custom Role
+  short_name: custom_role
+  version: "1.0"
+
+api:
+  sdk_package: github.com/pingidentity/pingcli-plugin-terraformer/internal/platform/pingone
+  sdk_type: customRole
+  list_method: CustomAdminRolesApi.ReadAllCustomAdminRoles
+  get_method: CustomAdminRolesApi.ReadOneCustomAdminRole
+  id_field: id
+  name_field: name
+  label_fields: [name]
+  pagination_type: cursor
+
+attributes:
+  # ID - computed only
+  - name: ID
+    terraform_name: id
+    type: string
+    source_path: Id
+    computed: true
+
+  # Environment ID - required, references environment
+  - name: EnvironmentID
+    terraform_name: environment_id
+    type: string
+    source_path: Environment.Id
+    required: true
+    references_type: pingone_environment
+    reference_field: id
+
+  # Name - required string
+  - name: Name
+    terraform_name: name
+    type: string
+    source_path: Name
+    required: true
+
+  # Description - optional string
+  - name: Description
+    terraform_name: description
+    type: string
+    source_path: Description
+
+  # ApplicableTo - required set of scope strings (ENVIRONMENT, ORGANIZATION,
+  # POPULATION, APPLICATION)
+  - name: ApplicableTo
+    terraform_name: applicable_to
+    type: set
+    source_path: ApplicableTo
+    required: true
+
+  # CanBeAssignedBy - optional set of role IDs. Most entries are built-in
+  # platform roles, which are not exported resources, so no references_type:
+  # an unresolved reference would collapse every built-in role ID into one
+  # shared Terraform variable.
+  - name: CanBeAssignedBy
+    terraform_name: can_be_assigned_by
+    type: set
+    source_path: CanBeAssignedBy
+    nested_attributes:
+      - name: ID
+        terraform_name: id
+        type: string
+        source_path: Id
+        required: true
+
+  # Permissions - required set of permission IDs (e.g. permissions:read:users)
+  - name: Permissions
+    terraform_name: permissions
+    type: set
+    source_path: Permissions
+    required: true
+    nested_attributes:
+      - name: ID
+        terraform_name: id
+        type: string
+        source_path: Id
+        required: true
+
+dependencies:
+  depends_on: []
+  # Import ID format: {environment_id}/{custom_role_id}
+  import_id_format: "{env_id}/{resource_id}"
+
+variables:
+  eligible_attributes: []
