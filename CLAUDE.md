@@ -37,6 +37,41 @@ Critical rules that agents must know:
 - Formatters must not import `internal/graph/` — references are resolved in the orchestrator before formatters run
 - The `__depends_on` sentinel key is how custom handlers emit runtime `depends_on` entries
 
+## When the SDK does not cover a resource
+
+`pingone-go-client` does not expose every PingOne API. At v0.13.x its `APIClient` carries only
+ConfigurationManagement, DaVinci\*, DirectoryTotalIdentities, Environments and FlowPolicies.
+Resource work is regularly scoped against APIs it has never shipped, so **"the SDK has no
+`XyzApi`" is an expected condition, not a reason to stop.**
+
+Preference order:
+
+1. Use the SDK method if one exists.
+2. If it does not, call the PingOne REST endpoint directly through the client's authenticated
+   HTTP client, with a response struct defined locally in the handler. This is permitted — it
+   does not require sign-off.
+3. Only stop and ask if the endpoint itself is unknown or undocumented, or the work needs a
+   credential this repository does not have.
+
+Do not add a second SDK (for example `pingone-go-sdk-v2/management`) to reach an API. It brings
+its own auth and client wiring, and the method names in that module are not the ones this repo's
+client exposes.
+
+A direct-HTTP handler reaches the base URL and client through the existing config, as
+`listFlowIDs` in `resource_flow.go` does — that one works around an SDK unmarshal bug rather than
+a missing API, but it is the shape to copy:
+
+```go
+cfg := c.apiClient.GetConfig()
+base, err := cfg.ServerURLWithContext(ctx, "")
+req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
+resp, err := cfg.HTTPClient.Do(req)
+defer func() { _ = resp.Body.Close() }()
+```
+
+Say in a comment on the handler why the SDK is not used, so the next reader knows it was a
+deliberate choice and when it can be reverted.
+
 ## Lint
 
 CI runs `golangci-lint` with `errcheck` enabled. On pull requests it reports only newly
