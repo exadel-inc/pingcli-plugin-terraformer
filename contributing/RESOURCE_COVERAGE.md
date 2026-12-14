@@ -11,7 +11,7 @@ Legend: ✅ Supported · ❌ Not yet supported
 | Resource | Supported |
 |---|---|
 | `pingone_administrator_security` | ❌ |
-| `pingone_agreement` | ❌ |
+| `pingone_agreement` | ✅ |
 | `pingone_agreement_enable` | ❌ |
 | `pingone_agreement_localization` | ❌ |
 | `pingone_agreement_localization_enable` | ❌ |
@@ -147,13 +147,13 @@ Legend: ✅ Supported · ❌ Not yet supported
 
 | Category | Provider total | Exporter supported |
 |---|---|---|
-| Platform | 41 | 1 |
+| Platform | 41 | 2 |
 | SSO | 29 | 0 |
 | Authorize | 7 | 0 |
 | MFA | 5 | 0 |
 | DaVinci | 9 | 7 |
 | Protect | 2 | 0 |
 | Neo (Verify & Credentials) | 7 | 0 |
-| **Total** | **100** | **8** |
+| **Total** | **100** | **9** |
 
 > Provider source: [registry.terraform.io/providers/pingidentity/pingone](https://registry.terraform.io/providers/pingidentity/pingone/latest/docs) — v1.19.1
