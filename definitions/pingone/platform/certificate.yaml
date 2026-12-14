@@ -1,0 +1,85 @@
+# PingOne Certificate Resource Definition
+#
+# pingone-go-client v0.13.x has no CertificateManagementApi, so the handler in
+# internal/platform/pingone/resource_certificate.go calls the REST endpoint
+# directly and projects the response into a local struct (certificateData).
+# The JSON response carries metadata only; the handler downloads the PEM body
+# separately into PemFile.
+
+metadata:
+  platform: pingone
+  resource_type: pingone_certificate
+  api_type: Certificate
+  name: PingOne Certificate
+  short_name: certificate
+  version: "1.0"
+
+api:
+  sdk_package: github.com/pingidentity/pingone-go-client/pingone
+  sdk_type: Certificate
+  list_method: CertificateManagementApi.GetCertificates
+  get_method: CertificateManagementApi.GetCertificate
+  id_field: id
+  name_field: name
+  # name is the subject CN, which is not unique (e.g. a renewed certificate);
+  # the serial number disambiguates.
+  label_fields: [name, serial_number]
+  pagination_type: none
+
+attributes:
+  # ID - computed only
+  - name: ID
+    terraform_name: id
+    type: string
+    source_path: Id
+    computed: true
+
+  # Environment ID - required, references environment
+  - name: EnvironmentID
+    terraform_name: environment_id
+    type: string
+    source_path: Environment.Id
+    required: true
+    references_type: pingone_environment
+    reference_field: id
+
+  # Name - computed (derived from the certificate subject)
+  - name: Name
+    terraform_name: name
+    type: string
+    source_path: Name
+    computed: true
+
+  # Serial number - computed, used for the resource label
+  - name: SerialNumber
+    terraform_name: serial_number
+    type: string
+    source_path: SerialNumber
+    computed: true
+
+  # Usage type - required (ENCRYPTION, SIGNING, SSL/TLS, ISSUANCE)
+  - name: UsageType
+    terraform_name: usage_type
+    type: string
+    source_path: UsageType
+    required: true
+
+  # PEM file - certificate body downloaded by the handler, variable-eligible
+  - name: PemFile
+    terraform_name: pem_file
+    type: string
+    source_path: PemFile
+    sensitive: true
+    variable_eligible: true
+
+dependencies:
+  depends_on: []
+  # Import ID format: {environment_id}/{certificate_id}
+  import_id_format: "{env_id}/{resource_id}"
+
+variables:
+  eligible_attributes:
+    - attribute_path: pem_file
+      variable_prefix: certificate_
+      is_secret: false
+      description: "PEM-encoded certificate for {name}"
