@@ -1,0 +1,3 @@
+```release-note:new-resource
+`pingone_application_role_assignment`: Admin role assignments on worker applications are now exported. `application_id` is emitted as a `pingone_application_id` variable until `pingone_application` is supported. Import ID format: `<environment_id>/<application_id>/<role_assignment_id>`.
+```

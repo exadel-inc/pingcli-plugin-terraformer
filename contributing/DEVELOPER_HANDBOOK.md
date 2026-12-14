@@ -58,6 +58,7 @@ definitions/
     pingone/
         base/              # PingOne base resource definitions (1 file)
         davinci/           # DaVinci resource definitions (7 files)
+        sso/               # PingOne SSO resource definitions (1 file)
 
 internal/
     clients/interface.go   # APIClient interface

@@ -1,0 +1,97 @@
+# Application Role Assignment Resource Definition
+#
+# The SDK has no API for this resource; the Go handler calls the PingOne REST
+# API directly and returns a local struct (see
+# internal/platform/pingone/resource_application_role_assignment.go).
+# ApplicationId, Name and Scope*Id are derived by the handler.
+
+metadata:
+  platform: pingone
+  resource_type: pingone_application_role_assignment
+  api_type: ApplicationRoleAssignment
+  name: Application Role Assignment
+  short_name: application_role_assignment
+  version: "1.0"
+
+api:
+  sdk_package: github.com/pingidentity/pingcli-plugin-terraformer/internal/platform/pingone
+  sdk_type: applicationRoleAssignment
+  list_method: ApplicationRoleAssignments.GetAll
+  get_method: ApplicationRoleAssignments.Get
+  id_field: id
+  name_field: name
+  pagination_type: cursor
+  allow_duplicate_labels: true
+  additional_id_fields:
+    - application_id
+
+attributes:
+  # ID - resource identifier (not written to HCL, used for import blocks and graph)
+  - name: ID
+    terraform_name: id
+    type: string
+    source_path: Id
+    computed: true
+
+  # Name - label source only ("<application> <role> <scope type>"), not a provider attribute
+  - name: Name
+    terraform_name: name
+    type: string
+    source_path: Name
+    computed: true
+
+  - name: EnvironmentID
+    terraform_name: environment_id
+    type: string
+    required: true
+    references_type: pingone_environment
+    reference_field: id
+
+  # pingone_application is not exported yet, so this falls back to a
+  # variable until it is, then resolves to a resource reference.
+  - name: ApplicationID
+    terraform_name: application_id
+    type: string
+    source_path: ApplicationId
+    required: true
+    references_type: pingone_application
+    reference_field: id
+
+  - name: RoleID
+    terraform_name: role_id
+    type: string
+    source_path: Role.ID
+    required: true
+
+  # Exactly one scope_*_id is set, according to the API scope.type.
+  - name: ScopeEnvironmentID
+    terraform_name: scope_environment_id
+    type: string
+    source_path: ScopeEnvironmentId
+
+  - name: ScopeOrganizationID
+    terraform_name: scope_organization_id
+    type: string
+    source_path: ScopeOrganizationId
+
+  - name: ScopePopulationID
+    terraform_name: scope_population_id
+    type: string
+    source_path: ScopePopulationId
+
+  - name: ScopeApplicationID
+    terraform_name: scope_application_id
+    type: string
+    source_path: ScopeApplicationId
+
+dependencies:
+  depends_on:
+    - resource_type: pingone_environment
+      field_path: EnvironmentID
+      lookup_field: id
+      reference_format: "var.pingone_environment_id"
+
+  import_id_format: "{env_id}/{application_id}/{resource_id}"
+
+variables:
+  eligible_attributes: []
