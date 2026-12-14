@@ -1,0 +1,7 @@
+```release-note:new-resource
+pingone_certificate
+```
+
+```release-note:feature
+`resource/pingone_certificate`: Added export support. `usage_type` and `environment_id` are exported from the certificate metadata, and `pem_file` is populated from the certificate's PEM download and extracted as a Terraform variable. If the PEM download fails the export continues with a warning and `pem_file` must be supplied manually. The handler calls the PingOne REST endpoint directly because `pingone-go-client` does not yet provide a certificate management API.
+```
