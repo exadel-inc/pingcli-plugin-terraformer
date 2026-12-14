@@ -1,0 +1,100 @@
+# PingOne System Application Resource Definition
+#
+# System applications (PingOne Application Portal and PingOne Self-Service)
+# are created by PingOne with the environment and cannot be created or
+# deleted; Terraform adopts and configures them. The SDK has no Applications
+# API, so the handler projects raw REST responses into a local struct
+# (see internal/platform/pingone/resource_system_application.go).
+
+metadata:
+  platform: pingone
+  resource_type: pingone_system_application
+  api_type: SystemApplication
+  name: PingOne System Application
+  short_name: system_application
+  version: "1.0"
+
+api:
+  sdk_package: github.com/pingidentity/pingone-go-client/pingone
+  sdk_type: SystemApplication
+  list_method: ApplicationsApi.ReadAllApplications
+  get_method: ApplicationsApi.ReadOneApplication
+  id_field: id
+  name_field: name
+  pagination_type: cursor
+
+attributes:
+  # ID - computed only
+  - name: ID
+    terraform_name: id
+    type: string
+    source_path: Id
+    computed: true
+
+  # Environment ID - required, references environment
+  - name: EnvironmentID
+    terraform_name: environment_id
+    type: string
+    source_path: Environment.Id
+    required: true
+    references_type: pingone_environment
+    reference_field: id
+
+  # Type - required string (PING_ONE_PORTAL, PING_ONE_SELF_SERVICE)
+  - name: Type
+    terraform_name: type
+    type: string
+    source_path: Type
+    required: true
+
+  # Enabled - required boolean
+  - name: Enabled
+    terraform_name: enabled
+    type: bool
+    source_path: Enabled
+    required: true
+
+  # ApplyDefaultTheme - optional boolean
+  - name: ApplyDefaultTheme
+    terraform_name: apply_default_theme
+    type: bool
+    source_path: ApplyDefaultTheme
+
+  # EnableDefaultThemeFooter - optional boolean
+  - name: EnableDefaultThemeFooter
+    terraform_name: enable_default_theme_footer
+    type: bool
+    source_path: EnableDefaultThemeFooter
+
+  # AccessControlRoleType - optional string (ADMIN_USERS_ONLY)
+  - name: AccessControlRoleType
+    terraform_name: access_control_role_type
+    type: string
+    source_path: AccessControlRoleType
+
+  # AccessControlGroupOptions - optional object
+  # Group IDs are emitted as raw UUIDs: pingone_group is not yet exported.
+  - name: AccessControlGroupOptions
+    terraform_name: access_control_group_options
+    type: object
+    source_path: AccessControlGroupOptions
+    nested_attributes:
+      - name: Type
+        terraform_name: type
+        type: string
+        source_path: Type
+        required: true
+
+      - name: Groups
+        terraform_name: groups
+        type: set
+        source_path: Groups
+        required: true
+
+dependencies:
+  depends_on: []
+  # Import ID format: {environment_id}/{system_application_id}
+  import_id_format: "{env_id}/{resource_id}"
+
+variables:
+  eligible_attributes: []
