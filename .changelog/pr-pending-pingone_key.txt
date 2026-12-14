@@ -1,0 +1,7 @@
+```release-note:new-resource
+pingone_key
+```
+
+```release-note:feature
+`resource/pingone_key`: Added export support for PingOne keys and certificates (`definitions/pingone/platform/key.yaml`). Key metadata is fetched from the PingOne Keys API directly, as `pingone-go-client` does not yet expose Certificate Management. Private key material is never returned by the API, so the write-only `pkcs12_file_base64` / `pkcs12_file_password` attributes are not exported.
+```

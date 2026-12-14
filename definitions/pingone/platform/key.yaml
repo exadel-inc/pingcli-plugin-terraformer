@@ -1,0 +1,130 @@
+# PingOne Key Resource Definition
+#
+# The Keys API returns certificate/key metadata only — private key material is
+# never returned. pkcs12_file_base64 / pkcs12_file_password are write-only in
+# the provider and are therefore not exported; keys originally created from a
+# PKCS#12 import are exported with their generated-key attributes.
+
+metadata:
+  platform: pingone
+  resource_type: pingone_key
+  api_type: keyResponse
+  name: PingOne Key
+  short_name: key
+  version: "1.0"
+
+api:
+  sdk_package: github.com/pingidentity/pingcli-plugin-terraformer/internal/platform/pingone
+  sdk_type: keyResponse
+  list_method: CertificateManagementApi.GetKeys
+  get_method: CertificateManagementApi.GetKey
+  id_field: id
+  name_field: name
+  # Key names are not unique; the same name is commonly reused across usage types.
+  label_fields: [name, usage_type]
+  pagination_type: none
+
+attributes:
+  - name: ID
+    terraform_name: id
+    type: string
+    source_path: Id
+    computed: true
+
+  - name: EnvironmentID
+    terraform_name: environment_id
+    type: string
+    source_path: Environment.Id
+    required: true
+    references_type: pingone_environment
+    reference_field: id
+
+  - name: Name
+    terraform_name: name
+    type: string
+    source_path: Name
+    required: true
+
+  # RSA, EC, UNKNOWN
+  - name: Algorithm
+    terraform_name: algorithm
+    type: string
+    source_path: Algorithm
+    required: true
+
+  - name: KeyLength
+    terraform_name: key_length
+    type: number
+    source_path: KeyLength
+    required: true
+
+  - name: SignatureAlgorithm
+    terraform_name: signature_algorithm
+    type: string
+    source_path: SignatureAlgorithm
+    required: true
+
+  - name: SubjectDN
+    terraform_name: subject_dn
+    type: string
+    source_path: SubjectDN
+    required: true
+
+  # ENCRYPTION, SIGNING, SSL/TLS, ISSUANCE
+  - name: UsageType
+    terraform_name: usage_type
+    type: string
+    source_path: UsageType
+    required: true
+
+  - name: ValidityPeriod
+    terraform_name: validity_period
+    type: number
+    source_path: ValidityPeriod
+    required: true
+
+  - name: Default
+    terraform_name: default
+    type: bool
+    source_path: Default
+
+  - name: IssuerDN
+    terraform_name: issuer_dn
+    type: string
+    source_path: IssuerDN
+
+  # The API returns a JSON number; the provider models it as a string.
+  - name: SerialNumber
+    terraform_name: serial_number
+    type: string
+    source_path: SerialNumber
+
+  - name: CustomCRL
+    terraform_name: custom_crl
+    type: string
+    source_path: CustomCRL
+
+  - name: Status
+    terraform_name: status
+    type: string
+    source_path: Status
+    computed: true
+
+  - name: StartsAt
+    terraform_name: starts_at
+    type: string
+    source_path: StartsAt
+    computed: true
+
+  - name: ExpiresAt
+    terraform_name: expires_at
+    type: string
+    source_path: ExpiresAt
+    computed: true
+
+dependencies:
+  depends_on: []
+  import_id_format: "{env_id}/{resource_id}"
+
+variables:
+  eligible_attributes: []
