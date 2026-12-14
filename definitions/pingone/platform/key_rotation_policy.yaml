@@ -1,0 +1,120 @@
+# PingOne Key Rotation Policy Resource Definition
+#
+# pingone-go-client v0.13.x has no KeyRotationPoliciesApi; the handler in
+# internal/platform/pingone/resource_key_rotation_policy.go calls the REST
+# endpoint directly and projects it into a local keyRotationPolicy struct.
+
+metadata:
+  platform: pingone
+  resource_type: pingone_key_rotation_policy
+  api_type: KeyRotationPolicy
+  name: PingOne Key Rotation Policy
+  short_name: key_rotation_policy
+  version: "1.0"
+
+api:
+  sdk_package: github.com/pingidentity/pingcli-plugin-terraformer/internal/platform/pingone
+  sdk_type: keyRotationPolicy
+  list_method: KeyRotationPoliciesApi.GetKeyRotationPolicies
+  get_method: KeyRotationPoliciesApi.GetKeyRotationPolicy
+  id_field: id
+  name_field: name
+  pagination_type: cursor
+
+attributes:
+  # ID - resource identifier (not written to HCL, used for import blocks and graph)
+  - name: ID
+    terraform_name: id
+    type: string
+    source_path: Id
+    computed: true
+
+  # Environment ID - required, references environment
+  - name: EnvironmentID
+    terraform_name: environment_id
+    type: string
+    required: true
+    references_type: pingone_environment
+    reference_field: id
+
+  - name: Name
+    terraform_name: name
+    type: string
+    source_path: Name
+    required: true
+
+  # Algorithm - required string (RSA)
+  - name: Algorithm
+    terraform_name: algorithm
+    type: string
+    source_path: Algorithm
+    required: true
+
+  # Key length - required number (2048, 3072, 4096, 7680)
+  - name: KeyLength
+    terraform_name: key_length
+    type: number
+    source_path: KeyLength
+    required: true
+
+  # Signature algorithm - required string (e.g. SHA256withRSA)
+  - name: SignatureAlgorithm
+    terraform_name: signature_algorithm
+    type: string
+    source_path: SignatureAlgorithm
+    required: true
+
+  - name: SubjectDN
+    terraform_name: subject_dn
+    type: string
+    source_path: SubjectDN
+    required: true
+
+  # Usage type - required string (ENCRYPTION, SIGNING)
+  - name: UsageType
+    terraform_name: usage_type
+    type: string
+    source_path: UsageType
+    required: true
+
+  # Rotation period in days - optional (provider default 90)
+  - name: RotationPeriod
+    terraform_name: rotation_period
+    type: number
+    source_path: RotationPeriod
+
+  # Validity period in days - optional (provider default 365)
+  - name: ValidityPeriod
+    terraform_name: validity_period
+    type: number
+    source_path: ValidityPeriod
+
+  - name: CurrentKeyID
+    terraform_name: current_key_id
+    type: string
+    source_path: CurrentKeyId
+    computed: true
+
+  - name: NextKeyID
+    terraform_name: next_key_id
+    type: string
+    source_path: NextKeyId
+    computed: true
+
+  - name: RotatedAt
+    terraform_name: rotated_at
+    type: string
+    source_path: RotatedAt
+    computed: true
+
+dependencies:
+  depends_on:
+    - resource_type: pingone_environment
+      field_path: EnvironmentID
+      lookup_field: id
+      reference_format: "var.pingone_environment_id"
+
+  import_id_format: "{env_id}/{resource_id}"
+
+variables:
+  eligible_attributes: []

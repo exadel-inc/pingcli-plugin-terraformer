@@ -1,0 +1,3 @@
+```release-note:feature
+Added export support for `pingone_key_rotation_policy`. Policies are fetched directly from the PingOne Key Rotation Policies REST API (the PingOne Go client does not yet expose this API) and imported as `{env_id}/{resource_id}`.
+```

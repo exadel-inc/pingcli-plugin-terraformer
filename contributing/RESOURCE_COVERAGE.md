@@ -35,7 +35,7 @@ Legend: ✅ Supported · ❌ Not yet supported
 | `pingone_identity_propagation_plan` | ❌ |
 | `pingone_image` | ❌ |
 | `pingone_key` | ❌ |
-| `pingone_key_rotation_policy` | ❌ |
+| `pingone_key_rotation_policy` | ✅ |
 | `pingone_language` | ❌ |
 | `pingone_language_translation` | ❌ |
 | `pingone_language_update` | ❌ |
