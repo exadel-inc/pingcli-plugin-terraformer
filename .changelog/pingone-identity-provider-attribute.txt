@@ -1,0 +1,7 @@
+```release-note:feature
+Added export support for `pingone_identity_provider_attribute`. Attribute mappings of every identity provider in the environment are exported, labelled by provider name and attribute name. Until `pingone_identity_provider` is exported, `identity_provider_id` is emitted as a Terraform variable.
+```
+
+```release-note:bug
+Terraform JSON output now escapes `${` and `%{` in plain string attribute values, so values such as `${providerAttributes.email}` are written literally instead of being interpreted by Terraform as template interpolation (the HCL output already escaped them).
+```
