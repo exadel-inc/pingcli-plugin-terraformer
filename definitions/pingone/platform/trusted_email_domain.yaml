@@ -1,0 +1,52 @@
+# PingOne Trusted Email Domain Resource Definition
+
+metadata:
+  platform: pingone
+  resource_type: pingone_trusted_email_domain
+  api_type: EmailDomain
+  name: PingOne Trusted Email Domain
+  short_name: trusted_email_domain
+  version: "1.0"
+
+api:
+  # pingone-go-client has no TrustedEmailDomains API; the handler reads
+  # GET /environments/{envID}/emailDomains over the SDK's authenticated client.
+  sdk_package: github.com/pingidentity/pingone-go-client/pingone
+  sdk_type: trustedEmailDomain
+  list_method: TrustedEmailDomainsApi.ReadAllTrustedEmailDomains
+  get_method: TrustedEmailDomainsApi.ReadOneTrustedEmailDomain
+  id_field: id
+  name_field: domain_name
+  pagination_type: cursor
+
+attributes:
+  # ID - computed only
+  - name: ID
+    terraform_name: id
+    type: string
+    source_path: Id
+    computed: true
+
+  # Environment ID - required, references environment
+  - name: EnvironmentID
+    terraform_name: environment_id
+    type: string
+    source_path: Environment.Id
+    required: true
+    references_type: pingone_environment
+    reference_field: id
+
+  # Domain name - required string
+  - name: DomainName
+    terraform_name: domain_name
+    type: string
+    source_path: DomainName
+    required: true
+
+dependencies:
+  depends_on: []
+  # Import ID format: {environment_id}/{trusted_email_domain_id}
+  import_id_format: "{env_id}/{resource_id}"
+
+variables:
+  eligible_attributes: []

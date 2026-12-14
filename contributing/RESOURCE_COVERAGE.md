@@ -48,7 +48,7 @@ Legend: ✅ Supported · ❌ Not yet supported
 | `pingone_role_assignment_user` | ❌ |
 | `pingone_system_application` | ❌ |
 | `pingone_trusted_email_address` | ❌ |
-| `pingone_trusted_email_domain` | ❌ |
+| `pingone_trusted_email_domain` | ✅ |
 | `pingone_user_role_assignment` | ❌ |
 | `pingone_webhook` | ❌ |
 

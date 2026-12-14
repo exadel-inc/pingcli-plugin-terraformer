@@ -1,0 +1,3 @@
+```release-note:new-resource
+`pingone_trusted_email_domain`: Trusted email domains are now exported (`domain_name`, `environment_id`; import ID `{environment_id}/{trusted_email_domain_id}`). Definitions under `definitions/pingone/platform/` are now embedded in the build.
+```
