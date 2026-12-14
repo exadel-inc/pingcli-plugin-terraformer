@@ -1,0 +1,55 @@
+# PingOne Identity Propagation Plan Resource Definition
+#
+# The SDK has no IdentityPropagationPlansApi; the handler in
+# internal/platform/pingone/resource_identity_propagation_plan.go calls the
+# REST API directly and returns a local identityPropagationPlan struct.
+
+metadata:
+  platform: pingone
+  resource_type: pingone_identity_propagation_plan
+  api_type: IdentityPropagationPlan
+  name: PingOne Identity Propagation Plan
+  short_name: identity_propagation_plan
+  version: "1.0"
+
+api:
+  sdk_package: github.com/pingidentity/pingcli-plugin-terraformer/internal/platform/pingone
+  sdk_type: identityPropagationPlan
+  list_method: IdentityPropagationPlansApi.ReadAllPlans
+  get_method: IdentityPropagationPlansApi.ReadOnePlan
+  id_field: id
+  name_field: name
+  pagination_type: cursor
+
+attributes:
+  - name: ID
+    terraform_name: id
+    type: string
+    source_path: Id
+    computed: true
+
+  - name: EnvironmentID
+    terraform_name: environment_id
+    type: string
+    source_path: Environment.Id
+    required: true
+    references_type: pingone_environment
+    reference_field: id
+
+  - name: Name
+    terraform_name: name
+    type: string
+    source_path: Name
+    required: true
+
+dependencies:
+  depends_on:
+    - resource_type: pingone_environment
+      field_path: EnvironmentID
+      lookup_field: id
+      reference_format: "var.pingone_environment_id"
+
+  import_id_format: "{env_id}/{resource_id}"
+
+variables:
+  eligible_attributes: []
