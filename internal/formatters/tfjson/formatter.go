@@ -426,7 +426,8 @@ func renderScalar(val interface{}) interface{} {
 	case core.ResolvedReference:
 		return "${" + v.Expression() + "}"
 	case string:
-		return v
+		// Terraform JSON evaluates string values as templates.
+		return strings.NewReplacer("${", "$${", "%{", "%%{").Replace(v)
 	case bool:
 		return v
 	case int64:

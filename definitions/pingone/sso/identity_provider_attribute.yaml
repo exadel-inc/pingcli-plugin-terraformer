@@ -1,0 +1,109 @@
+# PingOne Identity Provider Attribute Resource Definition
+#
+# Source data is identityProviderAttributeData in
+# internal/platform/pingone/resource_identity_provider_attribute.go — the SDK
+# has no identity-provider API, so the handler calls the REST endpoint directly.
+
+metadata:
+  platform: pingone
+  resource_type: pingone_identity_provider_attribute
+  api_type: IdentityProviderAttribute
+  name: PingOne Identity Provider Attribute
+  short_name: identity_provider_attribute
+  version: "1.0"
+
+api:
+  sdk_package: github.com/pingidentity/pingcli-plugin-terraformer/internal/platform/pingone
+  sdk_type: identityProviderAttributeData
+  list_method: GET /environments/{envID}/identityProviders/{idpID}/attributes
+  get_method: GET /environments/{envID}/identityProviders/{idpID}/attributes/{attributeID}
+  id_field: id
+  name_field: name
+  # Attribute names are unique per identity provider, not per environment
+  # (every provider carries a "username" mapping), so the label is qualified
+  # by the owning provider's name. Switch to
+  # identity_provider_id@pingone_identity_provider once that resource exports.
+  label_fields: [identity_provider_name, name]
+  pagination_type: cursor
+  additional_id_fields:
+    - identity_provider_id
+
+attributes:
+  # ID - computed only
+  - name: ID
+    terraform_name: id
+    type: string
+    source_path: Id
+    computed: true
+
+  # Environment ID - required, references environment
+  - name: EnvironmentID
+    terraform_name: environment_id
+    type: string
+    source_path: Environment.Id
+    required: true
+    references_type: pingone_environment
+    reference_field: id
+
+  # Identity Provider ID - required. pingone_identity_provider is not yet
+  # exported, so this resolves to a Terraform variable until it is.
+  - name: IdentityProviderID
+    terraform_name: identity_provider_id
+    type: string
+    source_path: IdentityProvider.Id
+    required: true
+    references_type: pingone_identity_provider
+    reference_field: id
+
+  # Identity Provider name - computed, not written; used only for the label.
+  - name: IdentityProviderName
+    terraform_name: identity_provider_name
+    type: string
+    source_path: IdentityProvider.Name
+    computed: true
+
+  # Name - required, the PingOne user attribute being mapped
+  - name: Name
+    terraform_name: name
+    type: string
+    source_path: Name
+    required: true
+
+  # Update - required (EMPTY_ONLY or ALWAYS)
+  - name: Update
+    terraform_name: update
+    type: string
+    source_path: Update
+    required: true
+
+  # Value - required placeholder expression, e.g. ${providerAttributes.email}.
+  # The formatters escape "${" so Terraform does not interpolate it.
+  - name: Value
+    terraform_name: value
+    type: string
+    source_path: Value
+    required: true
+
+  # Mapping type - computed only (CORE or CUSTOM)
+  - name: MappingType
+    terraform_name: mapping_type
+    type: string
+    source_path: MappingType
+    computed: true
+
+dependencies:
+  depends_on:
+    - resource_type: pingone_environment
+      field_path: EnvironmentID
+      lookup_field: id
+      reference_format: "var.pingone_environment_id"
+
+    - resource_type: pingone_identity_provider
+      field_path: IdentityProviderID
+      lookup_field: id
+      reference_format: "pingone_identity_provider.{resource_name}.id"
+
+  import_id_format: "{env_id}/{identity_provider_id}/{resource_id}"
+
+variables:
+  eligible_attributes: []

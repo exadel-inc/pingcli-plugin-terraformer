@@ -75,6 +75,7 @@ func TestFormat_ScalarAttributes(t *testing.T) {
 		expected interface{}
 	}{
 		{"string", "string", "hello", "hello"},
+		{"string_template_escaped", "string", "${providerAttributes.email}%{x}", "$${providerAttributes.email}%%{x}"},
 		{"bool_true", "bool", true, true},
 		{"bool_false", "bool", false, false},
 		{"int64", "number", int64(42), float64(42)},
