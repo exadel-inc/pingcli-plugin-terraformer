@@ -24,19 +24,45 @@ The key invariant: **standard resources require zero Go code** — only a YAML d
 ## Architecture and conventions
 
 See `contributing/ARCHITECTURE.md` for the full system design and processing pipeline.
-See `contributing/DEVELOPER_GUIDE.md` for workflows (adding resources, platforms, formats).
+See `contributing/DEVELOPER_HANDBOOK.md` for workflows (adding resources, platforms, formats).
 
 Critical rules that agents must know:
 - `source_path` in YAML uses **Go struct field names** (`Environment.Id`), not JSON tags (`environment.id`)
 - Name sanitization must use `utils.SanitizeResourceName()`, `SanitizeMultiKeyResourceName()`, or `SanitizeVariableName()` — never inline
 - All PingOne resource handlers live in `internal/platform/pingone/` — no sub-packages
-- New resources require exactly two files (YAML + Go handler) with zero edits to existing files
+- A new resource is a YAML definition plus, where it needs one, a Go handler. Adding one also
+  means editing existing files: `definitions/embed.go` (the `go:embed` directive lists each
+  directory, so a new subdirectory is not embedded until it is added there),
+  `contributing/RESOURCE_COVERAGE.md`, and a `.changelog/` entry. Expect to touch those.
 - Formatters must not import `internal/graph/` — references are resolved in the orchestrator before formatters run
 - The `__depends_on` sentinel key is how custom handlers emit runtime `depends_on` entries
 
+## Lint
+
+CI runs `golangci-lint` with `errcheck` enabled. On pull requests it reports only newly
+introduced findings, so the gate is about the code you add. Two idioms account for almost
+every failure:
+
+- **Closing a response body.** Discard the error explicitly; a bare `defer resp.Body.Close()`
+  is flagged.
+
+  ```go
+  defer func() { _ = resp.Body.Close() }()
+  ```
+
+- **Writing to a test response.** `fmt.Fprintf`/`fmt.Fprint` return an error that `errcheck`
+  counts, including in `httptest` handlers.
+
+  ```go
+  _, _ = fmt.Fprintf(w, `{"id":%q}`, id)
+  ```
+
+Run `golangci-lint run ./...` before opening a pull request. `main` currently carries three
+pre-existing findings; `only-new-issues` keeps those from failing your branch.
+
 ## Build, test, and verification
 
-See `.claude/skills/build-and-test/SKILL.md` for the full command reference.
+See the `Makefile` for the full target list, and `contributing/DEVELOPER_HANDBOOK.md` for when to run what.
 
 Quick reference:
 - `make test` — unit tests (no live env required, ~5 min)
@@ -46,8 +72,8 @@ Quick reference:
 
 ## Test conventions
 
-See `.claude/skills/test-conventions/SKILL.md`.
+See `contributing/DEVELOPER_HANDBOOK.md`.
 
 ## Commit conventions
 
-See `.claude/skills/commit-conventions/SKILL.md`.
+See `contributing/pr-checklist.md`.
