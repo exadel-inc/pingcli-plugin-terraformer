@@ -12,4 +12,4 @@ This is the official Ping Identity CLI Terraformer plugin. It exports PingOne re
 
 ## Architecture Documentation
 
-See `contributing/ARCHITECTURE.md` for system design and `contributing/DEVELOPER_GUIDE.md` for development workflows.
+See `contributing/ARCHITECTURE.md` for system design and `contributing/DEVELOPER_HANDBOOK.md` for development workflows.
