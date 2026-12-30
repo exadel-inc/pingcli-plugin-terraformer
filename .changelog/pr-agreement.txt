@@ -1,0 +1,3 @@
+```release-note:feature
+`resource/pingone_agreement`: Added export support for PingOne agreements.
+```

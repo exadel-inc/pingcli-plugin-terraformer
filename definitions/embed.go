@@ -7,5 +7,5 @@ import "embed"
 // The embed directive includes all .yaml files under pingone subdirectories.
 // Subdirectories (base/, davinci/, etc.) are organizational only.
 //
-//go:embed pingone/base/*.yaml pingone/davinci/*.yaml
+//go:embed pingone/base/*.yaml pingone/davinci/*.yaml pingone/platform/*.yaml
 var FS embed.FS
