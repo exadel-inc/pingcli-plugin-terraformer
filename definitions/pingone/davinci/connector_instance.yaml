@@ -63,6 +63,7 @@ attributes:
     source_path: Properties
     transform: custom
     custom_transform: handleConnectorProperties
+    sensitive: true
 
   # Metadata - computed-only display block (colors/logos/type/vendor), entirely
   # read-only on the provider. Declared so list-outputs/--output-attribute can
