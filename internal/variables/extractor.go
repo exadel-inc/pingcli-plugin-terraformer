@@ -190,4 +190,3 @@ func DisambiguateName(baseName, resourceLabel string, claimed map[string]string)
 		candidate = candidate + "_x"
 	}
 }
-
